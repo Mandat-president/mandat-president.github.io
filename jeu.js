@@ -16,7 +16,7 @@ try{
  await Promise.all([...NOMS.map(lire),Promise.race([document.fonts.load('800 60px Archivo').catch(()=>{}),new Promise(r=>setTimeout(r,3500))])]);const img=IMG.drapeaux;bar(.8);
  $('msg').textContent='Construction de la capitale…';await new Promise(r=>setTimeout(r,40));
  SC=creerScene($('c'),geo,P,IMG);SC.img=img;SC.flag(img,53);SC.monument('FRA');SC.citySync({ferme:10,centrale:10,mine:6,usine:6,hopital:4,ecole:4,port:2,caserne:3});SC.chauffer();bar(1);
-}catch(e){console.error(e);$('msg').textContent=window.THREE?'La 3D n’a pas pu démarrer sur ce navigateur. Mettez-le à jour ou essayez avec Chrome, Edge, Firefox ou Safari.':'Le moteur 3D n’a pas pu se charger. Vérifiez la connexion puis rechargez la page.';return}
+}catch(e){console.error(e);$('msg').textContent=window.THREE?'La 3D n’a pas pu démarrer sur ce navigateur. Mets-le à jour ou essaie avec Chrome, Edge, Firefox ou Safari.':'Le moteur 3D n’a pas pu se charger. Vérifie la connexion puis recharge la page.';const z=$('sansjeu');if(z){z.querySelector('.av').textContent=$('msg').textContent;$('load').remove()}return}
 
 /* ---- sons courts ---- */
 let mute=lsG('mandat-son')==='0',ambi=lsG('mandat-ambiance')!=='0';const bruit=SONS.jouer;SONS.couper(mute);SONS.ambOn(ambi);
@@ -300,5 +300,5 @@ function image(n){requestAnimationFrame(image);const raw=n-last;last=n;const dt=
  ct-=dt;if(ct<0&&SC.view==='globe'&&!SC.busy&&!SC.calm){ct=.7;const l=actifs();let z=Math.random()*l.reduce((s,c)=>s+cH(c)**2,0),c=l.find(c=>(z-=cH(c)**2)<=0);if(c){const at=[c.lon,c.lat],k=.35+cH(c)/150;if(c.e&&c.lv>1&&Math.random()<.55){const a=J.ix[(Math.random()<.5?c.A:c.B)[1]];a!=null?SC.arc(a,at,'bad',1.3,()=>SC.boom(at,k)):SC.boom(at,k)}else SC.boom(at,k)}}
  if(mode==='play'){ui+=dt;if(ui>.3){ui=0;hud();rafraichir()}sv+=dt;if(sv>12){sv=0;sauver();teindre()}nt-=dt;if(tick.length&&nt<0){nt=.7;const m=tick.shift(),e=document.createElement('div');e.textContent=m.t;e.className=m.k;e.onanimationend=()=>e.remove();setTimeout(()=>e.remove(),5600);$('ticker').append(e);while($('ticker').children.length>(innerWidth<760?1:3))$('ticker').firstChild.remove();if(tick.length>6)tick.splice(0,tick.length-6)}
   const t=$('tag'),q=cf?SC.proj([cf.lon,cf.lat]):sel>=0&&SC.proj(sel),nm=cf?cf.n:sel>=0?P[sel].n:'';if(q){t.hidden=false;if(t.textContent!==nm)t.textContent=nm;t.style.transform=`translate(${q[0]|0}px,${q[1]-34|0}px) translateX(-50%)`}else t.hidden=true}}
-accueil();requestAnimationFrame(image);$('load').style.opacity=0;$('load').style.pointerEvents='none';setTimeout(()=>$('load').remove(),950);
+accueil();requestAnimationFrame(image);$('sansjeu')?.remove();$('load').style.opacity=0;$('load').style.pointerEvents='none';setTimeout(()=>$('load').remove(),950);
 })();

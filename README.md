@@ -1,4 +1,4 @@
-# Mandat
+# Mandat Président
 
 Jeu de président en 3D, gratuit, dans le navigateur : https://mandat-president.github.io/
 
