@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mandat : jeu de président en 3D, gratuit et sans inscription</title>
+<meta name="description" content="Deviens président de l’un des 197 pays du monde : lois, budget, armée, diplomatie et crises. Jeu de stratégie en 3D, gratuit, sur téléphone et ordinateur.">
+<link rel="canonical" href="https://mandat-president.github.io/">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Mandat">
+<meta property="og:title" content="Mandat : jeu de président en 3D, gratuit et sans inscription"><meta property="og:description" content="Deviens président de l’un des 197 pays du monde : lois, budget, armée, diplomatie et crises. Jeu de stratégie en 3D, gratuit, sur téléphone et ordinateur."><meta property="og:url" content="https://mandat-president.github.io/">
+<meta property="og:image" content="https://mandat-president.github.io/apercu.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icone.svg"><meta name="theme-color" content="#070d1c">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Mandat", "url": "https://mandat-president.github.io/", "description": "Deviens président de l’un des 197 pays du monde : lois, budget, armée, diplomatie et crises. Jeu de stratégie en 3D, gratuit, sur téléphone et ordinateur.", "image": "https://mandat-president.github.io/apercu.jpg", "inLanguage": "fr", "genre": ["Stratégie", "Simulation"], "gamePlatform": "Navigateur web", "applicationCategory": "Game", "operatingSystem": "Tous", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Vue 3D du monde et de la capitale"></canvas>
+<div id="shade"></div>
+
+<noscript><p style="position:fixed;inset:0;z-index:99;display:grid;place-content:center;padding:24px;background:#070d1c;color:#f6f1ea">Mandat est un jeu en 3D. Active JavaScript pour jouer.</p></noscript>
+<div id="load"><b>MANDAT</b><i><u id="bar"></u></i><span id="msg">Chargement du monde…</span></div>
+
+<main id="home" hidden>
+  <div class="foot"><h1>Le monde attend ton premier décret</h1>
+  <div class="row"><button class="b hot" id="new">Choisir un pays</button><button class="b" id="cont" hidden>Reprendre</button><button class="b" id="mus" data-a="mus">Musique : activée</button></div>
+  <small>Fiction. Dirigeants, conflits et chiffres des pays : Wikipédia, décembre 2026. Les parties inventent la suite, y compris les réponses des autres pays. Relations et équipements : valeurs de jeu. <a href="guide.html" style="color:var(--gold);display:table;padding:13px 0">Comment jouer</a></small></div>
+</main>
+
+<section id="choose" hidden>
+  <div class="top"><h2>Choisis ton pays</h2><input id="q" type="search" placeholder="Rechercher un pays" autocomplete="off" aria-label="Rechercher un pays"><div id="hits"></div></div>
+  <div class="pick" id="pick"></div>
+</section>
+
+<section id="oath" hidden><div><span id="o1"></span><h2 id="o2"></h2><p id="o3"></p><p id="o4"></p></div></section>
+
+<div id="hud" hidden>
+  <header><div class="me"><i class="fl" id="hf"></i><div><b id="hn"></b><span id="hd"></span></div></div>
+    <div id="stats"></div>
+    <div id="speed" role="group" aria-label="Vitesse"></div></header>
+  <div id="ticker" role="status"></div>
+  <div id="chap"><h2></h2><p></p></div>
+  <div id="tag" hidden></div>
+  <aside id="panel" hidden><button id="close" aria-label="Fermer le panneau">Fermer</button><div id="pb"></div></aside>
+  <nav id="nav"></nav>
+</div>
+<div id="modal" hidden><div role="dialog" aria-modal="true" id="mc"></div></div>
+<div id="toast" role="status"></div><div id="flash"></div>
+
+<script src="three.min.js"></script>
+<script src="pays.js"></script>
+<script src="conflits.js"></script>
+<script src="contenu.js"></script>
+<script src="moteur.js"></script>
+<script src="monuments.js"></script>
+<script src="scene.js"></script>
+<script src="sons.js"></script>
+<script src="musique.js"></script>
+<script src="repondeur.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

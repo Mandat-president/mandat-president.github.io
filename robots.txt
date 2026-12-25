@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mandat-president.github.io/sitemap.xml
