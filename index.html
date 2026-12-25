@@ -12,7 +12,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Mandat", "url": "https://mandat-president.github.io/", "description": "Deviens président de l’un des 197 pays du monde : lois, budget, armée, diplomatie et crises. Jeu de stratégie en 3D, gratuit, sur téléphone et ordinateur.", "image": "https://mandat-president.github.io/apercu.jpg", "inLanguage": "fr", "genre": ["Stratégie", "Simulation"], "gamePlatform": "Navigateur web", "applicationCategory": "Game", "operatingSystem": "Tous", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=d2c9c840">
 </head>
 <body>
 <canvas id="c" aria-label="Vue 3D du monde et de la capitale"></canvas>
@@ -23,7 +23,7 @@
 
 <main id="home" hidden>
   <div class="foot"><h1>Le monde attend ton premier décret</h1>
-  <div class="row"><button class="b hot" id="new">Choisir un pays</button><button class="b" id="cont" hidden>Reprendre</button><button class="b" id="mus" data-a="mus">Musique : activée</button></div>
+  <div class="row" id="menu"><button class="b hot" id="new">Choisir un pays</button><button class="b" id="cont" hidden>Reprendre</button><button class="b" id="defi" data-a="defi">Défi du jour</button><button class="b" id="tros" data-a="tros">Trophées</button><button class="b" id="mus" data-a="mus">Musique : activée</button></div>
   <small>Fiction. Dirigeants, conflits et chiffres des pays : Wikipédia, décembre 2026. Les parties inventent la suite, y compris les réponses des autres pays. Relations et équipements : valeurs de jeu. <a href="guide.html" style="color:var(--gold);display:table;padding:13px 0">Comment jouer</a></small></div>
 </main>
 
@@ -38,6 +38,7 @@
   <header><div class="me"><i class="fl" id="hf"></i><div><b id="hn"></b><span id="hd"></span></div></div>
     <div id="stats"></div>
     <div id="speed" role="group" aria-label="Vitesse"></div></header>
+  <button id="pas" data-a="pas" hidden></button>
   <div id="ticker" role="status"></div>
   <div id="chap"><h2></h2><p></p></div>
   <div id="tag" hidden></div>
@@ -45,18 +46,19 @@
   <nav id="nav"></nav>
 </div>
 <div id="modal" hidden><div role="dialog" aria-modal="true" id="mc"></div></div>
-<div id="toast" role="status"></div><div id="flash"></div>
+<div id="tro" role="status"></div><div id="toast" role="status"></div><div id="flash"></div>
 
 <script src="three.min.js"></script>
-<script src="pays.js"></script>
-<script src="conflits.js"></script>
-<script src="contenu.js"></script>
-<script src="moteur.js"></script>
-<script src="monuments.js"></script>
-<script src="scene.js"></script>
-<script src="sons.js"></script>
-<script src="musique.js"></script>
-<script src="repondeur.js"></script>
-<script src="jeu.js"></script>
+<script src="pays.js?v=d2c9c840"></script>
+<script src="conflits.js?v=d2c9c840"></script>
+<script src="contenu.js?v=d2c9c840"></script>
+<script src="moteur.js?v=d2c9c840"></script>
+<script src="histoires.js?v=d2c9c840"></script>
+<script src="monuments.js?v=d2c9c840"></script>
+<script src="scene.js?v=d2c9c840"></script>
+<script src="sons.js?v=d2c9c840"></script>
+<script src="musique.js?v=d2c9c840"></script>
+<script src="repondeur.js?v=d2c9c840"></script>
+<script src="jeu.js?v=d2c9c840"></script>
 </body>
 </html>
