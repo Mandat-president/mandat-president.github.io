@@ -174,9 +174,10 @@ const BU={ht:{value:1},en:{value:0},bA:{value:new T.Color(.2,.21,.27)},bB:{value
    else{bloc(chan(x,z,w,d,1.6),p,h,L,s,H);bloc(rect(x,z,w*.62,d*.6),h,h+rnd(3,5.5),8,s,H,1);acrotere(x,z,w-1,d-1,h,s,H);if(R()<.55)mat(x+w*.2,z,.4,h+2,rnd(10,20),s,H);else toiture(x,z,w*.6,d*.6,h+4,s,H)}}
   else if(h>17){const L=[4,5,6,7,1,7,5][R()*7|0];if(R()<.4){bloc(rect(x-w*.18,z,w*.64,d),0,h,L,s,H);bloc(rect(x+w*.32,z+d*.2,w*.36,d*.6),0,h*.72,L,s,H);acrotere(x-w*.18,z,w*.64,d,h,s,H);toiture(x-w*.18,z,w*.5,d*.8,h,s,H)}else{bloc(rect(x,z,w,d),0,h,L,s,H);acrotere(x,z,w,d,h,s,H);toiture(x,z,w,d,h,s,H);if(R()<.4)boite(x,z,w*.4,d*.34,h,h+3,s,H)}}
   else{const L=[5,6,7,7,5][R()*5|0];bloc(rect(x,z,w,d),0,h,L,s,H);boite(x,z,w+.7,d+.7,h-.5,h,s,H);acrotere(x,z,w,d,h,s,H);toiture(x,z,w,d,h,s,H);if(R()<.55)for(let y=4.2;y<h-2.5;y+=3.5)for(const e of[-.28,.02,.3])boite(x+e*w,z+d/2+.55,2.4,1.1,y-.12,y+.95,s,H,3)}};
+/* terrains gardés libres pour les grands projets */const RES=[[40,80,40,80],[-100,-20,80,160],[80,160,80,200],[40,80,-80,-40],[240,360,-250,-200]];
  const parc=[];for(let gx=-14;gx<=14;gx++)for(let gz=-6;gz<=10;gz++){const X0=gx*40+20,Z0=gz*40+20,jardin=X0<-20&&X0>-104&&Z0>60&&Z0<190,loin=Math.hypot(X0,(Z0+40)*1.1);
   if(zoneHit(X0,Z0)){for(const [a,b]of[[-15,-15],[15,-15],[-15,15],[15,15]])if(!zoneHit(X0+a*1.6,Z0+b*1.6))ARB.push([X0+a,Z0+b,rnd(.7,1)]);continue}
-  if(Z0<-245)continue;const vide=Math.hypot(X0,Z0-24)<68||(Math.abs(X0)<26&&Z0>0);
+  if(Z0<-245||RES.some(q=>X0>q[0]&&X0<q[1]&&Z0>q[2]&&Z0<q[3]))continue;const vide=Math.hypot(X0,Z0-24)<68||(Math.abs(X0)<26&&Z0>0);
   if(jardin||(!vide&&R()<.075)){if(Math.hypot(X0-MX,Z0-MZ)<30&&!jardin)continue;parc.push([X0,Z0]);for(let q=0;q<(jardin?9:11);q++){const x=X0+rnd(-13,13),z=Z0+rnd(-13,13);if(Math.hypot(x-MX,z-MZ)>30&&Math.hypot(x,(z-22)*1.35)>53&&Math.abs(x)>17)ARB.push([x,z,rnd(.75,1.35)])}continue}
   if(vide){for(let q=0;q<5;q++){const x=X0+rnd(-14,14),z=Z0+rnd(-14,14);if(Math.hypot(x,(z-22)*1.35)>54&&Math.hypot(x-MX,z-MZ)>30&&Math.abs(x)>20&&(z>16||Math.abs(x)>50||z<-22))ARB.push([x,z,rnd(.7,1.15)])}continue}
   for(const s of[-1,1])if(R()<.6)ARB.push([X0+s*15.6,Z0+rnd(-14,14),rnd(.5,.8)]);if(R()<.5)ARB.push([X0+rnd(-14,14),Z0+15.6,rnd(.5,.8)]);

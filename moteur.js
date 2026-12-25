@@ -58,11 +58,12 @@ function neuve(me,nom){
 
 const has=t=>S.tech.includes(t),law=l=>S.laws.includes(l),siteX=k=>S.sites[k];
 const rank=i=>1+S.gdp.filter((g,j)=>j!==i&&S.own[j]==null&&g>S.gdp[i]).length;
-const mult=()=>1+(has('d1')?.1:0)+(has('d2')?.1:0)+(has('d3')?.05:0)+(siteX('caserne')-3)*.015+lois('pw')/100;
+const PV=k=>root.POUV&&S.p?root.POUV.bonus(S,k):0;
+const mult=()=>1+(has('d1')?.1:0)+(has('d2')?.1:0)+(has('d3')?.05:0)+(siteX('caserne')-3)*.015+lois('pw')/100+PV('pw')/100;
 function power(i){if(i!==S.me)return S.own[i]!=null?0:S.pw[i];let v=0;for(const k in UNITS)v+=S.units[k]*UNITS[k][3];return v*mult()}
 const news=(t,k='')=>{S.news.unshift({d:S.day,t,k});S.news.length=Math.min(S.news.length,70);emit('news',{t,k})};
 const G=()=>S.gdp[S.me];
-const revenue=()=>{let r=0;for(const k in TAX)r+=S.tax[k]*TAX[k][3];r*=1+(has('s2')?.05:0)+lois('rv')/100;return r*G()/365};
+const revenue=()=>{let r=0;for(const k in TAX)r+=S.tax[k]*TAX[k][3];r*=1+(has('s2')?.05:0)+lois('rv')/100+PV('rv')/100;return r*G()/365};
 const upkeep=()=>{let v=0;for(const k in UNITS)v+=S.units[k]*UNITS[k][2]/1000*(k==='inf'?.8:.13);return v*(1+S.wars.reduce((s,w)=>s+(w.k?.05:.25),0))/365*S.km};
 const lawCost=()=>lois('c');
 const spending=()=>{let v=lawCost();for(const k in S.sp)v+=S.sp[k];return v/100*G()/365};
@@ -72,10 +73,10 @@ const budget=()=>{const o={rev:revenue(),tra:trade(),sp:spending(),arm:upkeep(),
 /* production en « jours de consommation » : 10 sites = équilibre */
 const prod=()=>({nourriture:S.sites.ferme*.106*(has('e1')?1.25:1)*(1+lois('fo')/100),energie:S.sites.centrale*.106*(has('e2')?1.25:1)*(has('e5')?2:1)*(1+lois('en')/100),metaux:S.sites.mine*.11*(has('e3')?1.3:1),biens:S.sites.usine*.11*(has('e3')?1.3:1)});
 const conso=()=>({nourriture:1,energie:1+(S.sites.usine-6)*.02,metaux:.5+S.sites.usine*.02,biens:.55});
-const growth=()=>{let g=1.6+(S.sp.infra-3)*.28+(S.sp.educ-4.5)*.12+(S.sp.science-1.2)*.3-(S.tax.rev-25)*.035-(S.tax.soc-25)*.055-(S.tax.tva-15)*.04;g+=(S.sites.usine-6)*.14+(S.sites.port-2)*.22+(S.sites.ecole-4)*.08;if(has('e4'))g+=.8;if(has('e5'))g+=.5;g+=lois('g');g+=Object.values(S.dip).filter(d=>d.tra).length*.05;
+const growth=()=>{let g=1.6+(S.sp.infra-3)*.28+(S.sp.educ-4.5)*.12+(S.sp.science-1.2)*.3-(S.tax.rev-25)*.035-(S.tax.soc-25)*.055-(S.tax.tva-15)*.04;g+=(S.sites.usine-6)*.14+(S.sites.port-2)*.22+(S.sites.ecole-4)*.08;if(has('e4'))g+=.8;if(has('e5'))g+=.5;g+=lois('g')+PV('g');g+=Object.values(S.dip).filter(d=>d.tra).length*.05;
  for(const k of['nourriture','energie'])if(S.stock[k]<=0)g-=1.6;if(S.debt>G()*.6)g-=(S.debt/G()-.6)*3;return clamp(g-S.wars.reduce((s,w)=>s+(w.k?.15:.4),0)-poids()*.012,-12,11)};
-const target=()=>{let a=52-(S.tax.rev-25)*.5-(S.tax.soc-25)*.15-(S.tax.tva-15)*.75;a+=soft(S.sp.sante-6,2.4)+soft(S.sp.educ-4.5,1.8)+soft(S.sp.secu-2,1.8)+soft(S.sp.social-5,2.2)+soft(S.sp.infra-3,1);a+=(S.sites.hopital-4)*.5+(S.sites.ecole-4)*.3;if(has('s1'))a+=2;if(has('s3'))a+=3;if(has('s4'))a+=3;if(has('s5'))a+=4;a+=lois('a');
- if(S.stock.nourriture<=0)a-=18;if(S.stock.energie<=0)a-=12;if(S.stock.biens<=0)a-=3;a-=S.wear*.35+poids()*.05;a+=(growth()-1.5)*1.2;if(S.cash<0)a-=8;for(const m of S.mods)a+=m.a;return clamp(a,2,97)};
+const target=()=>{let a=52-(S.tax.rev-25)*.5-(S.tax.soc-25)*.15-(S.tax.tva-15)*.75;a+=soft(S.sp.sante-6,2.4)+soft(S.sp.educ-4.5,1.8)+soft(S.sp.secu-2,1.8)+soft(S.sp.social-5,2.2)+soft(S.sp.infra-3,1);a+=(S.sites.hopital-4)*.5+(S.sites.ecole-4)*.3;if(has('s1'))a+=2;if(has('s3'))a+=3;if(has('s4'))a+=3;if(has('s5'))a+=4;a+=lois('a')+PV('a');
+ if(S.stock.nourriture<=0)a-=18;if(S.stock.energie<=0)a-=12;if(S.stock.biens<=0)a-=3;a-=S.wear*.35+poids()*.05;a+=(growth()-1.5)*1.2;if(S.cash<0)a-=8;{const v=S.mods.reduce((s,m)=>s+m.a,0);a+=v>10?10+(v-10)*.4:v}return clamp(a,2,97)};
 const confInit=()=>Object.fromEntries(CONF.map(c=>[c.id,{h:c.h0}]));
 const touche=c=>c.p.some(i=>i===S.me||S.own[i]===S.me),guerreDe=c=>S.wars.find(w=>w.c===c.id);
 const poids=()=>{let v=0;if(S.conf)for(const c of CONF)if(!S.conf[c.id].fin&&touche(c)&&!guerreDe(c))v+=S.conf[c.id].h;return Math.min(90,v)};
@@ -99,12 +100,14 @@ function jour(){
  if(S.cash<0){const v=-S.cash+G()*.005;if(S.debt+v<G()*1.3){S.debt+=v;S.cash+=v;if(!S.auto||S.day-S.auto>60){S.auto=S.day;news('Trésor vide : emprunt automatique','bad')}}else if(S.cash<-G()*.05)return fin('Faillite','Le pays ne peut plus emprunter. Le gouvernement tombe.')}
  S.low=S.app<15?S.low+1:0;if(S.low>(law('surv')?130:75))return fin('Renversé','La rue a pris le palais. Votre mandat s’arrête ici.');
  for(const o of GOALS)if(!S.goals.includes(o[0])&&o[2](S)){S.goals.push(o[0]);S.cash+=G()*o[3]/100;news('Objectif atteint : '+o[1],'ok');emit('goal',o)}
- if(S.day>=S.elec){S.elec+=1461;const win=S.app+rnd(-2,2)>=50;emit('elec',{win,score:clamp(S.app+rnd(-2,2),win?50.1:20,win?90:49.8)});if(win){S.stat.elec++;news('Mandat renouvelé','ok')}else return fin('Battu aux urnes','Les électeurs ont choisi quelqu’un d’autre.')}
+ if(S.day>=S.elec){S.elec+=1461;const V=root.POUV?.vote(S)??(w=>({win:w,score:clamp(S.app+rnd(-2,2),w?50.1:20,w?90:49.8)}))(S.app+rnd(-2,2)>=50),win=V.win;emit('elec',V);if(win){S.stat.elec++;news('Mandat renouvelé','ok')}else return fin('Battu aux urnes','Les électeurs ont choisi quelqu’un d’autre.')}
  else if(S.day>=S.uno){S.uno+=85;const vifs=CONF.filter(c=>c.lv>1&&!S.conf[c.id].fin&&!guerreDe(c));if(Math.random()<.35&&vifs.length){const c=tirer(vifs,x=>'c:'+x.id,x=>touche(x)?3:1);S.ev={uno:1,cf:c.id,t:'Vote à l’ONU',x:'Appel au cessez-le-feu : '+c.n,c:[['Voter pour',{r:2}],['S’abstenir',{}],['Voter contre',{r:-3}]]};return emit('event')}const k=contexte(),u=tirer(X.UNO.filter(u=>X.vrai(u.si,k)),x=>'u:'+x.t,x=>x.si?2:1);S.ev={uno:1,t:'Vote à l’ONU',x:u.t,c:[['Voter pour',u.a],['S’abstenir',{}],['Voter contre',u.b]]};emit('event')}
+ else if(root.POUV?.jour(S)){S.next=Math.max(S.next,S.day+13);S.x&&(S.x.der=S.day);emit('event')}
+ else if(S.over||S.vic)return;
  else if(root.SUITE?.jour(S)){S.next=Math.max(S.next,S.day+15);emit('event')}
  else if(S.day>=S.next&&S.day-(S.x?.der||0)>7){S.next=S.day+24+rnd(24)|0;evenement()}
 }
-function choisir(k){const e=S.ev;if(!e)return;const c=e.c[k];S.ev=null;eff(c[1]);root.SUITE?.choisi(S,e,k);if(e.vi!=null&&c[1].v)relAdd(e.vi,c[1].v);if(e.ult!=null){const i=e.ult;if(k===0){relAdd(i,35);news('Accord trouvé avec : '+P[i].n,'ok')}else if(k===2&&Math.random()<.5){relAdd(i,20);D(i).pna=1;news('Médiation réussie avec : '+P[i].n,'ok')}else{S.ult={i,t:35};news('Attaque possible sous 35 jours : '+P[i].n,'bad')}}else if(e.uno){const y=rnd(70,150)|0,n=rnd(10,185-y)|0;if(e.cf&&y>n){const q=S.conf[e.cf];q.h=Math.max(6,q.h-9)}news('ONU, '+e.x.toLowerCase()+' : '+(y>n?'adopté':'rejeté')+' ('+y+' pour, '+n+' contre)')}else news(e.t+' : '+c[0].toLowerCase())}
+function choisir(k){const e=S.ev;if(!e)return;const c=e.c[k];S.ev=null;eff(c[1]);root.SUITE?.choisi(S,e,k);root.POUV?.choisi(S,e,k);if(e.vi!=null&&c[1].v)relAdd(e.vi,c[1].v);if(e.ult!=null){const i=e.ult;if(k===0){relAdd(i,35);news('Accord trouvé avec : '+P[i].n,'ok')}else if(k===2&&Math.random()<.5){relAdd(i,20);D(i).pna=1;news('Médiation réussie avec : '+P[i].n,'ok')}else{S.ult={i,t:35};news('Attaque possible sous 35 jours : '+P[i].n,'bad')}}else if(e.uno){const y=rnd(70,150)|0,n=rnd(10,185-y)|0;if(e.cf&&y>n){const q=S.conf[e.cf];q.h=Math.max(6,q.h-9)}news('ONU, '+e.x.toLowerCase()+' : '+(y>n?'adopté':'rejeté')+' ('+y+' pour, '+n+' contre)')}else news(e.t+' : '+c[0].toLowerCase())}
 const fin=(t,x)=>{S.over={t,x};emit('over')};
 
 /* ---- guerres du joueur ---- */
@@ -162,7 +165,7 @@ function emprunter(){const v=G()*.03;if(S.debt+v>G()*1.2)return'Les marchés ref
 function rembourser(){const v=Math.min(S.debt,S.cash,G()*.03);if(v<=0)return'Rien à rembourser pour l’instant.';S.debt-=v;S.cash-=v;return''}
 function chercher(id){const t=TECH.find(t=>t[0]===id);if(S.proj)return'Une recherche est déjà en cours.';if(t[5]&&!has(t[5]))return'Il faut d’abord la recherche précédente.';S.proj={id,t:t[3],T:t[3]};return''}
 const loiOk=l=>X.vrai(l.si,contexte());
-function voter(id){if(S.lawcd>0)return'Le parlement siège à nouveau dans '+S.lawcd+' jours.';const l=LAWS.find(l=>l.id===id);if(!l||(!law(id)&&!loiOk(l)))return'Cette loi n’existe pas ici.';if(law(id)){S.laws=S.laws.filter(x=>x!==id);news('Loi abrogée : '+l.n)}else{const q=S.laws.filter(x=>!l.x.includes(x));if(q.length>=MAXLOIS)return MAXLOIS+' lois au maximum. Abroge une loi d’abord.';for(const x of S.laws)if(l.x.includes(x))news('Loi remplacée : '+LAWS.find(k=>k.id===x).n);S.laws=[...q,id];news('Loi adoptée : '+l.n)}S.lawcd=12;return''}
+function voter(id){if(S.lawcd>0)return'Le parlement siège à nouveau dans '+S.lawcd+' jours.';const l=LAWS.find(l=>l.id===id);if(!l||(!law(id)&&!loiOk(l)))return'Cette loi n’existe pas ici.';if(law(id)){S.laws=S.laws.filter(x=>x!==id);news('Loi abrogée : '+l.n)}else{const q=S.laws.filter(x=>!l.x.includes(x));if(q.length>=MAXLOIS)return MAXLOIS+' lois au maximum. Abroge une loi d’abord.';for(const x of S.laws)if(l.x.includes(x))news('Loi remplacée : '+LAWS.find(k=>k.id===x).n);S.laws=[...q,id];news('Loi adoptée : '+l.n);root.POUV?.poster(S,'loi',{Q:l.n},2)}S.lawcd=12;return''}
 const DIPLO={rel:['Visite officielle',i=>G()*.0002,i=>1],amb:['Ouvrir une ambassade',i=>G()*.0002,i=>S.rel[i]>-30],tra:['Accord commercial',i=>0,i=>S.rel[i]>=10],pna:['Pacte de non-agression',i=>0,i=>S.rel[i]>=20],all:['Alliance militaire',i=>0,i=>S.rel[i]>=60],aid:['Envoyer une aide',i=>Math.min(G()*.0015,S.gdp[i]*.01),i=>1],san:['Sanctions',i=>0,i=>1],spy:['Espionner',i=>G()*.0001,i=>1],sab:['Saboter l’armée',i=>G()*.0004,i=>1]};
 const MIN={amb:-30,tra:10,pna:20,all:60};
 function diplo(a,i){const d=D(i),c=DIPLO[a][1](i),r=S.rel[i],war=S.wars.some(w=>w.i===i);if(war)return'Impossible en temps de guerre.';if(S.own[i]!=null)return'Ce pays est annexé.';if(S.cash<c)return'Trésor insuffisant.';
@@ -186,5 +189,5 @@ const situation=i=>{const d=S.dip[i]||{},m=S.me,w=S.wars.find(w=>w.i===i),t=Obje
 const fmt=(v,d)=>{const a=Math.abs(v);return v.toLocaleString('fr-FR',{maximumFractionDigits:d??(a<10?1:0)})};
 const argent=v=>{const s=v<0?'−':'',a=Math.abs(v);if(a>=1000)return s+(a/1000).toLocaleString('fr-FR',{maximumFractionDigits:a>=1e4?1:2})+' Bn $';if(a>=1)return s+a.toLocaleString('fr-FR',{maximumFractionDigits:a>=100?0:a>=10?1:2})+' Md $';if(a>=.001)return s+(a*1000).toLocaleString('fr-FR',{maximumFractionDigits:a>=.1?0:1})+' M $';return s+Math.round(a*1e6).toLocaleString('fr-FR')+' k $'};
 const date=d=>new Date(2027,0,1+d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
-root.JEU={interne:{eff,relAdd,news,contexte,subie,D,emit:(k,d)=>emit(k,d)},lois,loiOk,MAXLOIS,CAT:X.CAT,art,ACC,permis,humeur,signer,situation,CONF,touche,guerreDe,agir,coutConf,P,ix,REG,BLOCS,TAX,SPEND,UNITS,SITES,RES,TECH,LAWS,GOALS,DIPLO,MIN,get S(){return S},set S(v){S=v},on(f){emit=f},neuve,jour,choisir,power,rank,revenue,budget,prod,conso,growth,target,estim,attaquer,vaincre,paix,missiles,atome,construire,siteCost,siteMet,lot,prixLot,recruter,cours,marche,emprunter,rembourser,chercher,voter,diplo,has,law,allies,mesAllies,dist,base,fmt,argent,date};
+root.JEU={interne:{eff,relAdd,news,contexte,subie,D,emit:(k,d)=>emit(k,d)},lois,loiOk,MAXLOIS,CAT:X.CAT,art,ACC,permis,humeur,signer,situation,CONF,touche,guerreDe,agir,coutConf,P,ix,REG,BLOCS,TAX,SPEND,UNITS,SITES,RES,TECH,LAWS,GOALS,DIPLO,MIN,get S(){return S},set S(v){S=v},on(f){emit=(k,d)=>{root.POUV?.sur(k,d);f(k,d)}},neuve,jour,choisir,power,rank,revenue,budget,prod,conso,growth,target,estim,attaquer,vaincre,paix,missiles,atome,construire,siteCost,siteMet,lot,prixLot,recruter,cours,marche,emprunter,rembourser,chercher,voter,diplo,has,law,allies,mesAllies,dist,base,fmt,argent,date};
 })(typeof window==='undefined'?globalThis:window);
