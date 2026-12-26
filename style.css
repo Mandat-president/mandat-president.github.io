@@ -208,3 +208,5 @@ textarea{width:100%;font:inherit;color:inherit;resize:none;border-radius:12px;bo
 @media(max-width:760px){.me>div{min-width:0}.me b{font-size:15px;font-stretch:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}.me span{display:block;font-size:13px;line-height:1.2}.me em{font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me:has(em){margin:-4px 0}}
 /* bandeau derrière « Fermer » quand on descend dans la page */
 #panel::after{content:'';position:absolute;inset:0 0 auto;height:76px;border-radius:inherit;background:linear-gradient(#0c1630 72%,#0c163000);opacity:0;transition:opacity .2s;pointer-events:none;z-index:1}#panel.sc::after{opacity:1}
+/* une décision attend : le bouton le dit, sans rien couper */
+#pas.att{background:linear-gradient(#ffa468,var(--hot));color:#1b0f06;--c:#1b0f06}#pas.att::after{border-color:#1b0f06}#pas.att:hover{background:var(--hot)}

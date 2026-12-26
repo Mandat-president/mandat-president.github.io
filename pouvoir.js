@@ -335,8 +335,8 @@ function ameEv(S){const p=S.p,v=p.id??60;if(S.day-(p.aj??-999)<240)return false;
  if(v>86){p.aj=S.day;I.news('Le pays se reconnaît dans le palais','ok');S.ev={am:1,d:'foule',t:'Le pays se reconnaît en vous',x:'Dans les villages, on vous garde une chaise. '+g+' vous remercie, et ce n’est pas son habitude.',c:[['Remercier les anciens',{a:3}],['Partager cette culture avec le monde',{r:5,m:-.03}],['En profiter pour réformer',{g:.2,s:-8}]]};return true}
  return false}
 /* les fêtes tombent à leurs vraies dates : grand jour = une décision, petit jour = une nouvelle */
-function fete(S){const p=S.p,id=P[S.me].id;p.ft??=S.day;if(p.ft>=S.day)return false;const a=D.an(S.day),l=[...D.fetes(id,a-1),...D.fetes(id,a)].filter(f=>f.d>p.ft&&f.d<=S.day);p.ft=S.day;if(!l.length)return false;l.sort((x,y)=>y.g-x.g);const f=l[0];I.news('Fête : '+f.n,'ok');poster(S,'fete',{},f.g>1?2:1);I.emit('fete',f);const g=S.wars.some(w=>!w.k);
- if(f.g<2)return false;const c=I.contexte(),V=p.vf??={},L=D.EVF.filter(e=>e.k===f.k&&root.CONTENU.vrai(e.si,c));if(!L.length||S.day-(S.x?.der||0)<2&&f.k!=='nat'&&f.k!=='ram')return false;const poids=e=>(V[e.t]||0)*10-(/[A-Z]{3}/.test(e.si)?3:e.si?1:0)-(g&&e.si==='guerre'?6:0)+R(),e=L.sort((x,y)=>poids(x)-poids(y))[0];if(V[e.t]&&R()<.35)return false;V[e.t]=(V[e.t]||0)+1;let v=-1;if(e.v){const q=P.filter(x=>x.i!==S.me&&S.own[x.i]==null&&!S.wars.some(w=>w.i===x.i)&&D.OCI.has(x.id)).sort((x,y)=>S.rel[x.i]-S.rel[y.i]);v=q[0]?.i??-1;if(v<0)return false}
+function fete(S){const p=S.p,id=P[S.me].id;p.ft??=S.day;if(p.ft>=S.day)return false;const a=D.an(S.day),l=[...D.fetes(id,a-1),...D.fetes(id,a)].filter(f=>f.d>p.ft&&f.d<=S.day);p.ft=S.day;if(!l.length)return false;l.sort((x,y)=>y.g-x.g);const f=l[0],J0=root.JEU.occupe;if(p.fv!==f.d){p.fv=f.d;I.news('Fête : '+f.n,'ok');poster(S,'fete',{},f.g>1?2:1);I.emit('fete',f)}/* le joueur est occupé : la fête l'attend quelques jours */if(f.g>1&&J0){if(S.day-f.d<12){p.ft=f.d-1;if(J0===1)S.dem=S.day}return false}const g=S.wars.some(w=>!w.k);
+ if(f.g<2)return false;const c=I.contexte(),V=p.vf??={},L=D.EVF.filter(e=>e.k===f.k&&root.CONTENU.vrai(e.si,c));if(!L.length||S.day-(S.x?.der||0)<(f.k==='nat'||f.k==='ram'?4:15))return false;const poids=e=>(V[e.t]||0)*10-(/[A-Z]{3}/.test(e.si)?3:e.si?1:0)-(g&&e.si==='guerre'?6:0)+R(),e=L.sort((x,y)=>poids(x)-poids(y))[0];if(V[e.t]&&R()<.35)return false;V[e.t]=(V[e.t]||0)+1;let v=-1;if(e.v){const q=P.filter(x=>x.i!==S.me&&S.own[x.i]==null&&!S.wars.some(w=>w.i===x.i)&&D.OCI.has(x.id)).sort((x,y)=>S.rel[x.i]-S.rel[y.i]);v=q[0]?.i??-1;if(v<0)return false}
  const w=t=>J.interne.ecrire(t,v);S.ev={fe:f.n,d:e.d,t:w(e.t),x:w(e.x),c:e.c.map(k=>[w(k[0]),k[1]])};if(v>=0)S.ev.vi=v;return true}
 function jour(S){const p=etat(S);opGuerre(S);if(S.over||S.vic)return false;
  if(S.day%30===0){p.id=(p.id??60)+(60-(p.id??60))*.035;for(const k in p.m){const m=p.m[k],col=Object.values(p.m).some(q=>q!==m&&q.tr==='colerique');m.l=clamp(m.l+(S.app-50)*.05+(m.tr==='ambitieux'?-2.6:m.tr==='fidele'?1.6:m.tr==='integre'?-(Object.values(p.m).filter(q=>q.tr==='corrompu').length)*1.5:-.2)-(col?.5:0)+rnd(-1.2,1.2),m.tr==='fidele'?40:0,100)}const r=bonus(S,'r');if(r)S.rel=S.rel.map((v,i)=>i===S.me?100:clamp(v+r,-100,100));
@@ -344,7 +344,7 @@ function jour(S){const p=etat(S);opGuerre(S);if(S.over||S.vic)return false;
  if(S.day%19===0)poster(S,S.stock.nourriture<=0||S.stock.energie<=0?'penurie':S.wars.some(w=>!w.k)&&R()<.4?'guerre':S.app>64?'haut':S.app<36?'bas':'moyen');
  {const t=S.tax.rev+S.tax.soc+S.tax.tva;if(p.tx==null)p.tx=t;else if(S.day%12===0&&Math.abs(t-p.tx)>=3){poster(S,t>p.tx?'impot':'baisse',{},2);p.tx=t}}
  /* projets */
- for(const g of enCours(S)){const q=p.gp[g.id];if(q.e>=4){if(!S.ev)return finGP(S,g);continue}if(q.att){if(S.cash>coutE(S,g)*1.02){S.cash-=coutE(S,g);q.att=0}continue}if(--q.t<=0){q.e++;I.emit('gp',{id:g.id,e:q.e});if(q.e<4){I.news(g.n+' : '+g.et[q.e].toLowerCase());const c=coutE(S,g);if(S.cash>=c)S.cash-=c;else{q.att=1;I.news('Chantier arrêté, le Trésor est vide : '+g.n.toLowerCase(),'bad')}q.t=Math.round(g.j/4)}}}
+ for(const g of enCours(S)){const q=p.gp[g.id];if(q.e>=4){if(!S.ev&&I.tour(3))return finGP(S,g);continue}if(q.att){if(S.cash>coutE(S,g)*1.02){S.cash-=coutE(S,g);q.att=0}continue}if(--q.t<=0){q.e++;I.emit('gp',{id:g.id,e:q.e});if(q.e<4){I.news(g.n+' : '+g.et[q.e].toLowerCase());const c=coutE(S,g);if(S.cash>=c)S.cash-=c;else{q.att=1;I.news('Chantier arrêté, le Trésor est vide : '+g.n.toLowerCase(),'bad')}q.t=Math.round(g.j/4)}}}
  /* promesses */
  for(const q of[...p.pr]){const d=promD(q.id),a=avanceP(S,q);if(a>=1&&q.id!=='pai'||S.day>=q.fin){p.pr=p.pr.filter(x=>x!==q);if(a>=1){I.eff({a:6});p.st.prom=(p.st.prom||0)+1;I.news('Promesse tenue : '+d[1].toLowerCase(),'ok');poster(S,'tenue',{Q:d[1]},2);tenter(S)}else{I.eff({a:-9});I.news('Promesse oubliée : '+d[1].toLowerCase(),'bad');poster(S,'trahie',{Q:d[1]},2)}}}
  /* campagne : l'adversaire grignote, le sondage est relevé chaque semaine */
@@ -355,14 +355,14 @@ function jour(S){const p=etat(S);opGuerre(S);if(S.over||S.vic)return false;
  if(q&&S.day>=q.fin)return finComplot(S);
  if(!p.c&&S.elec-S.day<=DUREE&&S.elec-S.day>20)return ouvrir(S);
  if(fete(S))return true;
- if(root.ORDRE?.suite(S))return true;
- if(ameEv(S))return true;
- if(S.day-(S.x?.der||0)<7)return false;
  if(p.c&&!p.c.deb&&S.elec-S.day<16)return evCamp(S);
- if(p.c&&S.day>=p.c.n&&S.elec-S.day>4){p.c.n=S.day+rnd(26,38)|0;return evCamp(S)}
- if(!q&&S.day>=p.con&&!p.c&&S.wars.every(w=>w.k)&&R()<.05)return complot(S);
- {const g=enCours(S).find(g=>!p.gp[g.id].ev&&p.gp[g.id].e>=1&&S.day-p.gp[g.id].d>g.j*.4);if(g){const v=p.gv??={},m=Math.min(...PEV.map(e=>v[e.t]||0)),e=pick(PEV.filter(e=>(v[e.t]||0)===m));v[e.t]=(v[e.t]||0)+1;p.gp[g.id].ev=1;S.ev={ge:g.id,d:e.d,t:e.t,x:e.x.replace('{Q}',g.n),c:e.c};return true}}
- if(S.day>=p.mn){p.mn=S.day+rnd(58,92)|0;return evMin(S)}
+ if((p.os||[]).some(o=>o.j<=S.day)&&I.tour(12)&&root.ORDRE?.suite(S))return true;
+ if(((p.id??60)<26||p.id>86)&&S.day-(p.aj??-999)>=240&&I.tour(12)&&ameEv(S))return true;
+ if(I.affame())return false;
+ if(p.c&&S.day>=p.c.n&&S.elec-S.day>18&&I.tour()){p.c.n=S.day+rnd(38,55)|0;return evCamp(S)}
+ if(!q&&S.day>=p.con&&!p.c&&S.wars.every(w=>w.k)&&I.tour(12))return complot(S);
+ {const g=enCours(S).find(g=>!p.gp[g.id].ev&&p.gp[g.id].e>=1&&S.day-p.gp[g.id].d>g.j*.4);if(g&&I.tour()){const v=p.gv??={},m=Math.min(...PEV.map(e=>v[e.t]||0)),e=pick(PEV.filter(e=>(v[e.t]||0)===m));v[e.t]=(v[e.t]||0)+1;p.gp[g.id].ev=1;S.ev={ge:g.id,d:e.d,t:e.t,x:e.x.replace('{Q}',g.n),c:e.c};return true}}
+ if(S.day>=p.mn&&I.tour()){p.mn=S.day+rnd(120,180)|0;return evMin(S)}
  return false}
 /* la réponse du joueur à un événement de ce fichier */
 function choisi(S,e,k){const p=S.p;if(!p)return;const o=e.c[k][1];if(o.i)ajoute(S,o.i);if(e.ge&&o.j&&p.gp[e.ge])p.gp[e.ge].t+=o.j;

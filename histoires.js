@@ -122,20 +122,20 @@ function jour(S){
     if(S.dip[i]?.all||(r.ten<=3&&S.day-r.d>90)){finRival(S,'ami');return false}
     if(S.day%30===0){r.av=duel(S).devant===3?(r.av||0)+1:0;if(r.av>=12&&S.day-r.d>360){finRival(S,'depasse');return false}}}
   }}
- if(S.ev||S.wars.length>1||S.day-(x.der||0)<7)return false;
- if(!x.riv){if(S.day>=x.rn){const i=trouver(S);if(i<0){x.rn=S.day+60;return false}const n=x.duels>0;x.riv={i,ten:clamp(38-S.rel[i]*.12,28,50),d:S.day,n:S.day+rnd(32,48)|0};I.relAdd(i,-8);
+ if(S.ev||S.wars.length>1||I.affame())return false;
+ if(!x.riv){if(S.day>=x.rn&&I.tour(12)){const i=trouver(S);if(i<0){x.rn=S.day+60;return false}const n=x.duels>0;x.riv={i,ten:clamp(38-S.rel[i]*.12,28,50),d:S.day,n:S.day+rnd(32,48)|0};I.relAdd(i,-8);
    S.ev={rv:i,intro:1,d:'globe',t:n?'Un nouveau rival':'Vous avez un rival',x:ecrire(`Vos conseillers sont d’accord : {R} veut passer devant vous, en économie, en armée et en influence. À partir d’aujourd’hui, tout sera comparé.`,i),c:[['Accepter le duel',{a:4,t:8}],['Tendre la main',{t:-10,r:1}],['Garder le silence',{}]]};return true}}
  else{const r=x.riv,i=r.i;if(!r.g&&libre(S,i)&&!S.wars.length){
-   if(r.ten>=99&&S.day-r.d>60&&!(S.day-r.ul<150)){r.ul=S.day;S.ev={rv:i,ul:1,d:'globe',t:'L’ultimatum',x:ecrire('{Rc} vous donne dix jours pour céder. Ses troupes sont déjà en mouvement.',i),c:[['Céder',{m:-.9,a:-9,t:-45}],['Négocier jusqu’au bout',{m:-.2}],['Refuser et se préparer',{a:5}]]};return true}
-   if(S.day>=r.n){r.n=S.day+rnd(48,84)|0;const l=DUEL.filter(d=>r.ten>=d.a&&r.ten<=d.b),m=Math.min(...l.map(d=>x.vus[d.t]||0)),e=l.filter(d=>(x.vus[d.t]||0)===m)[R()*l.filter(d=>(x.vus[d.t]||0)===m).length|0];x.vus[e.t]=S.day;S.ev={rv:i,d:e.d,t:e.t,x:ecrire(e.x,i),c:e.c};return true}}}
- if(x.h){if(S.day>=x.h.j)return episode(S)}
- else if(S.day>=x.hn){const k=I.contexte(),l=HIST.filter(h=>!x.hv.includes(h.id)&&root.CONTENU.vrai(h.si,k));if(!l.length){x.hv=x.hv.slice(-3);x.hn=S.day+30;return false}const h=l[R()*l.length|0];x.hv.push(h.id);x.h={id:h.id,n:'a',e:0,j:S.day};return episode(S)}
+   if(r.ten>=99&&S.day-r.d>60&&!(S.day-r.ul<150)&&I.tour(12)){r.ul=S.day;S.ev={rv:i,ul:1,d:'globe',t:'L’ultimatum',x:ecrire('{Rc} vous donne dix jours pour céder. Ses troupes sont déjà en mouvement.',i),c:[['Céder',{m:-.9,a:-9,t:-45}],['Négocier jusqu’au bout',{m:-.2}],['Refuser et se préparer',{a:5}]]};return true}
+   if(S.day>=r.n&&I.tour()){r.n=S.day+rnd(105,165)|0;const l=DUEL.filter(d=>r.ten>=d.a&&r.ten<=d.b),m=Math.min(...l.map(d=>x.vus[d.t]||0)),e=l.filter(d=>(x.vus[d.t]||0)===m)[R()*l.filter(d=>(x.vus[d.t]||0)===m).length|0];x.vus[e.t]=S.day;S.ev={rv:i,d:e.d,t:e.t,x:ecrire(e.x,i),c:e.c};return true}}}
+ if(x.h){if(S.day>=x.h.j&&I.tour(20))return episode(S)}
+ else if(S.day>=x.hn&&I.tour()){const k=I.contexte(),l=HIST.filter(h=>!x.hv.includes(h.id)&&root.CONTENU.vrai(h.si,k));if(!l.length){x.hv=x.hv.slice(-3);x.hn=S.day+30;return false}const h=l[R()*l.length|0];x.hv.push(h.id);x.h={id:h.id,n:'a',e:0,j:S.day};return episode(S)}
  return false}
 function episode(S){const x=S.x,h=HIST.find(h=>h.id===x.h.id),e=h?.e[x.h.n];if(!e){x.h=null;return false}x.h.e++;S.ev={hi:h.n,ep:x.h.e,d:e.d,t:e.t,x:e.x,c:e.c};x.h.j=1e9;return true}
 /* la réponse du joueur */
 function choisi(S,e,k){const x=etat(S);x.der=S.day;const c=e.c[k],o=c[1];if(x.riv){if(o.t)x.riv.ten=clamp(x.riv.ten+o.t,0,100);if(o.k){S.gdp[x.riv.i]*=1+o.k/250;S.pw[x.riv.i]*=1+o.k/100;x.riv.inf=(x.riv.inf||0)+Math.round(o.k/2)}
   if(e.rv!=null){if(o.t)S.rel[e.rv]=clamp(S.rel[e.rv]-o.t*.5,-100,100);if(e.ul){if(k===1){if(R()<.55){x.riv.ten=60;I.news('Accord de dernière minute avec : '+P[e.rv].n,'ok')}else{x.riv.g=10;I.news('Les négociations ont échoué avec : '+P[e.rv].n,'bad')}}else if(k===2)x.riv.g=10}}}
- if(e.hi&&x.h){if(c[2]){const l=c[2].split('/');x.h.n=l[R()*l.length|0];x.h.j=S.day+(c[3]||rnd(20,38)|0)}else{I.news('Fin de l’histoire : '+e.hi,'ok');x.h=null;x.hf++;x.hn=S.day+rnd(45,80)|0}}}
+ if(e.hi&&x.h){if(c[2]){const l=c[2].split('/');x.h.n=l[R()*l.length|0];x.h.j=S.day+(c[3]||rnd(20,38)|0)}else{I.news('Fin de l’histoire : '+e.hi,'ok');x.h=null;x.hf++;x.hn=S.day+rnd(110,170)|0}}}
 
 /* ---------- trophées ---------- */
 const tra=s=>Object.values(s.dip).filter(d=>d.tra).length;
