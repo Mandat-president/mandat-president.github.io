@@ -210,3 +210,4 @@ textarea{width:100%;font:inherit;color:inherit;resize:none;border-radius:12px;bo
 #panel::after{content:'';position:absolute;inset:0 0 auto;height:76px;border-radius:inherit;background:linear-gradient(#0c1630 72%,#0c163000);opacity:0;transition:opacity .2s;pointer-events:none;z-index:1}#panel.sc::after{opacity:1}
 /* une décision attend : le bouton le dit, sans rien couper */
 #pas.att{background:linear-gradient(#ffa468,var(--hot));color:#1b0f06;--c:#1b0f06}#pas.att::after{border-color:#1b0f06}#pas.att:hover{background:var(--hot)}
+.idt .nu{grid-column:1/-1}.idt .nu b{color:var(--gold)}
