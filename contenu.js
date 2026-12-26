@@ -46,7 +46,7 @@ const fx=s=>{const o={};for(const m of s.matchAll(/([a-z]+)(-?\d*\.?\d+)/g))o[m[
 
 /* ---------- lois : id | rubrique | condition | nom | effets | remplace | note ---------- */
 const CAT={pays:'Ton pays',eco:'Économie',soc:'Social',sante:'Santé',ecole:'École et culture',vert:'Énergie et nature',secu:'Sécurité et armée',etat:'État et justice',monde:'Monde'};
-const LOIS=`
+const LOIST=`
 libre|eco||Libre-échange|g.7 a-2|protec
 protec|eco||Droits de douane élevés|a3 rv3 g-.4 r-3|libre
 priv|eco||Privatisations|rv4 a-5|natio
@@ -56,7 +56,7 @@ flat|eco||Impôt unique pour tous|g.6 rv-4 a-2|super
 pme|eco||Aide aux petites entreprises|g.4 c.25 a1
 startup|eco||Statut spécial pour les start-up|g.3 c.15 rs8
 franche|eco||Zones franches|g.6 rv-3|
-dimanche|eco||Magasins ouverts le dimanche|g.3 a-2
+dimanche|eco|!vendredi+!juif|Magasins ouverts le dimanche|g.3 a-2
 loyer|eco||Loyers plafonnés|a5 g-.3
 logis|eco||Un million de logements|a4 g.2 c.6
 prix|eco||Prix des produits de base bloqués|a5 g-.4 fo-5
@@ -115,15 +115,15 @@ cyber|secu||Armée numérique|pw4 rs5 c.15
 gfront|secu||Frontières renforcées|a2 r-3 c.2
 corr|etat||Lutte anticorruption|a2 rv3 c.1
 transp|etat||Comptes publics ouverts à tous|a3 r1 rv1 c.05
-refer|etat||Référendums demandés par le peuple|a5 g-.2
+refer|etat|elec|Référendums demandés par le peuple|a5 g-.2
 region|etat||Plus de pouvoir aux régions|a3 rv-2|centre
 centre|etat||Pouvoir concentré à la capitale|rv3 a-4|region
 fonct|etat||Moins de fonctionnaires|rv4 a-5 g.1
 presse|etat||Presse protégée par la loi|r4 a1 c.03|censure
 censure|etat||Médias contrôlés par l’État|a3 r-7 g-.2|presse
-vote16|etat||Droit de vote à 16 ans|a2 c.02
+vote16|etat|elec|Droit de vote à 16 ans|a2 c.02
 prison|etat||Prisons : apprendre un métier|a1 g.1 c.08
-canna|etat||Cannabis légal et taxé|rv3 a-1 r-1
+canna|etat|!SAU+!AFG+!IRN+!KWT+!QAT+!ARE+!BRN+!VAT+!YEM|Cannabis légal et taxé|rv3 a-1 r-1
 aideint|monde||Aide aux pays pauvres|r7 c.3 a-1
 asile|monde||Droit d’asile élargi|r5 a-3 g.2
 neutre|monde||Neutralité inscrite dans la Constitution|r4 pw-6 a2|otanp
@@ -197,13 +197,14 @@ canalx|pays|EGY,PAN|Tarifs du canal augmentés|rv7 r-3
 the|pays|IND,PAK,BGD|Trains à grande vitesse nationaux|g.5 c.5 a3
 arct|pays|RUS,CAN,NOR,DNK|Route maritime du Grand Nord|g.4 c.25 r-1
 gaucho|pays|ARG,BRA,URY,PRY|Label mondial pour la viande|g.3 fo5 r1
-ubunt|pays|ZAF|Fin des coupures de courant|en15 a5 c.4`.trim().split('\n').map(l=>{const[id,cat,si,n,e,x,note]=l.split('|');const o={};for(const m of e.matchAll(/([a-z]+)(-?\d*\.?\d+)/g))o[m[1]]=+m[2];return{id,cat,si,n,e:o,x:(x||'').split(' ').filter(Boolean),note:note||''}});
+ubunt|pays|ZAF|Fin des coupures de courant|en15 a5 c.4`.trim();
+const lireL=t=>t.trim().split('\n').map(l=>{const[id,cat,si,n,e,x,note]=l.split('|');const o={};for(const m of e.matchAll(/([a-z]+)(-?\d*\.?\d+)/g))o[m[1]]=+m[2];return{id,cat,si,n,e:o,x:(x||'').split(' ').filter(Boolean),note:note||''}});
 
 /* ---------- événements : condition | titre | texte | choix {effets} | … ---------- */
 const lire=s=>s.trim().split('\n').map(l=>{const[si,t,x,...c]=l.split('|');return{si,t,x,f:force(si),v:/\{V\}/.test(t+x+c.join()),c:c.map(k=>{const m=k.match(/^(.*?)\s*\{(.*)\}$/);return[m[1],fx(m[2])]})}});
 const EV=lire(`
 |Inondations|Des crues ont touché plusieurs provinces. Les habitants attendent une réponse.|Débloquer des fonds d’urgence {m-.25 a4}|Envoyer l’armée aider {m-.08 a2}|Laisser faire les régions {a-6}
-|Grève générale|Les transports sont à l’arrêt et les syndicats demandent des hausses de salaire.|Négocier et augmenter {m-.3 a5}|Tenir bon {g-.3 a-4}|Réquisitionner {a-7 g-.05}
+!trone+!parti+!theo|Grève générale|Les transports sont à l’arrêt et les syndicats demandent des hausses de salaire.|Négocier et augmenter {m-.3 a5}|Tenir bon {g-.3 a-4}|Réquisitionner {a-7 g-.05}
 |Découverte d’un gisement|Des géologues ont trouvé une réserve importante sous une zone protégée.|Exploiter {m.6 a-3 r-1}|Protéger la zone {a3 r2}|Exploiter la moitié {m.25 a-1}
 |Scandale au gouvernement|Un ministre aurait favorisé une entreprise amie. La presse en parle partout.|Le renvoyer {a3}|Le soutenir {a-7}|Ouvrir une enquête {m-.03 a1}
 |Épidémie|Un virus se propage dans les grandes villes.|Campagne de vaccination {m-.35 a4}|Confinement court {g-.6 a-1}|Attendre {a-8 g-.3}
@@ -215,7 +216,7 @@ const EV=lire(`
 |Cyberattaque|Les hôpitaux et les impôts sont paralysés par un logiciel de rançon.|Payer la rançon {m-.12 a-3}|Reconstruire les systèmes {m-.25 a2}|Contre-attaquer {m-.1 r-3 a3}
 |Victoire nationale|L’équipe nationale remporte le titre. La foule est dans les rues.|Jour férié {a4 g-.1}|Réception au palais {a2}|Prime aux joueurs {m-.02 a-1}
 |Percée scientifique|Une équipe nationale publie une avancée majeure sur les batteries.|Financer l’industrialisation {m-.3 g.6}|Vendre le brevet {m.4}|Partager avec le monde {r6 a1}
-|Manifestation étudiante|Les universités sont occupées, les étudiants demandent des moyens.|Augmenter les budgets {m-.15 a3}|Recevoir une délégation {a1}|Évacuer les campus {a-5}
+!parti+!golfe|Manifestation étudiante|Les universités sont occupées, les étudiants demandent des moyens.|Augmenter les budgets {m-.15 a3}|Recevoir une délégation {a1}|Évacuer les campus {a-5}
 |Banque en difficulté|Une grande banque menace de faire faillite.|La sauver {m-.7 a-3}|La nationaliser {m-.4 a2 g-.1}|La laisser tomber {g-.8 a-2}
 |Accident industriel|Un incendie touche une usine chimique près d’une ville.|Évacuer et indemniser {m-.2 a3}|Fermer toutes les usines à risque {g-.4 a4}|Minimiser {a-6}
 |Don d’un milliardaire|Il propose de financer des hôpitaux à son nom.|Accepter {m.15 a1}|Refuser poliment {a1}|Accepter sans son nom {m.05 a3}
@@ -226,12 +227,12 @@ const EV=lire(`
 |Agriculteurs en colère|Des centaines de tracteurs bloquent les routes vers {C}.|Garantir leurs prix {m-.25 a4 f4}|Négocier sur place {a1}|Dégager les routes {a-5 f-3}
 |Rapport explosif|Un rapport dit que l’argent des aides est mal distribué.|Réformer les aides {m.2 a-2}|Publier tous les comptes {a3}|Ranger le rapport {a-3}
 |Fake news|Une vidéo truquée de vous fait le tour des réseaux.|Répondre en direct {a3}|Faire retirer la vidéo {a-1 r-1}|L’ignorer {a-3}
-|Votre chien est une star|Une photo de votre chien au bureau fait des millions de vues.|En faire la mascotte du pays {a4}|Lancer une campagne contre l’abandon {m-.01 a3 r1}|Rester sérieux {a-1}
+!etatislam|Votre chien est une star|Une photo de votre chien au bureau fait des millions de vues.|En faire la mascotte du pays {a4}|Lancer une campagne contre l’abandon {m-.01 a3 r1}|Rester sérieux {a-1}
 |Ovni au-dessus de {C}|Des lumières étranges ont été filmées. Tout le monde veut une réponse.|Rendre les images publiques {a3}|Parler d’un ballon météo {a-1}|Envoyer l’aviation {m-.02 a1}
 |Grande découverte archéologique|Un chantier de métro révèle une cité très ancienne.|Créer un musée {m-.15 g.1 a3 r2}|Déplacer les objets {a1}|Continuer le chantier {a-4 r-2 g.1}
 |Hôpitaux débordés|Les urgences ferment la nuit par manque de soignants.|Recruter tout de suite {m-.3 a5}|Payer les heures en plus {m-.15 a2}|Fermer les petits hôpitaux {m.1 a-7}
 |Usine qui part à l’étranger|Un grand employeur annonce la fermeture de son usine.|Racheter l’usine {m-.3 a4}|Trouver un repreneur {m-.08 a1}|Laisser partir {a-4 g-.2}
-|Un artiste contre vous|Une chanson très critique est numéro un dans tout le pays.|L’inviter à {C} {a3}|En rire {a2}|Interdire la chanson {a-6 r-3}
+!parti|Un artiste contre vous|Une chanson très critique est numéro un dans tout le pays.|L’inviter à {C} {a3}|En rire {a2}|Interdire la chanson {a-6 r-3}
 |Nouvelle monnaie numérique|La banque centrale propose une monnaie sur téléphone.|La lancer {g.3 a-1 m-.05}|Faire un test dans une ville {g.1}|Refuser {a1}
 |Canicule|Plus de 40 degrés depuis dix jours. Les écoles n’ont pas de climatisation.|Fermer les écoles {a1 g-.1}|Équiper les écoles {m-.2 a4 e-2}|Conseiller de boire de l’eau {a-4}
 |Ferry en détresse|Un bateau avec 400 passagers appelle à l’aide.|Envoyer tous les secours {m-.05 a4}|Demander de l’aide aux voisins {a1 r2}|Laisser la compagnie gérer {a-7}
@@ -239,14 +240,14 @@ const EV=lire(`
 |Lanceur d’alerte|Une employée de l’État révèle des dépenses cachées.|La protéger {a4 r1}|Corriger en silence {a-1}|La poursuivre {a-5 r-3}
 |Un journaliste bloqué à l’étranger|Sa famille vous demande d’agir.|Négocier en secret {m-.05 a3}|Protester publiquement {a2 r-1}|Attendre {a-3}
 |Fusée à lancer|Votre agence spatiale est prête pour un premier satellite.|Lancer {m-.25 a4 r1 g.1}|Payer une fusée étrangère {m-.1 a1 r1}|Reporter {a-1}
-|Nouveau parti politique|Un mouvement né sur les réseaux remplit les stades.|Débattre avec son chef {a2}|Reprendre ses idées {m-.15 a4}|L’attaquer {a-3}
+elec|Nouveau parti politique|Un mouvement né sur les réseaux remplit les stades.|Débattre avec son chef {a2}|Reprendre ses idées {m-.15 a4}|L’attaquer {a-3}
 |Enfants et écrans|Des parents demandent une loi sur les réseaux sociaux.|Interdire avant 15 ans {a3 g-.05}|Faire des cours à l’école {m-.05 a2}|Laisser les parents décider {a-1}
 |Loup, le retour|Des éleveurs perdent des bêtes, les écologistes défendent les loups.|Payer des clôtures {m-.04 a2}|Autoriser la chasse {a-1 r-1 f1}|Ne rien faire {a-2}
 |Coffre oublié|On retrouve des tonnes d’or dans une ancienne réserve.|Rembourser la dette {m.4}|Le distribuer aux familles {a7}|L’exposer au musée {a2 r1}
 |Championnat d’e-sport|Vos jeunes joueurs sont champions du monde.|Créer une école du jeu vidéo {m-.05 g.1 a2}|Les recevoir au palais {a2}|Dire que ce n’est pas du sport {a-3}
-impop|Appels à la démission|Des milliers de personnes crient votre nom devant le palais.|Changer de gouvernement {a6 g-.1}|Annoncer des aides {m-.4 a7}|Rester ferme {a-3}
+impop+elec|Appels à la démission|Des milliers de personnes crient votre nom devant le palais.|Changer de gouvernement {a6 g-.1}|Annoncer des aides {m-.4 a7}|Rester ferme {a-3}
 impop|Ministre qui claque la porte|Votre bras droit quitte le gouvernement et vous critique à la télé.|Le remplacer par un expert {a3}|Lui répondre {a-2}|Lui offrir un autre poste {m-.03 a1}
-impop|Chaîne de télé hostile|Une chaîne vous attaque chaque soir.|Aller sur son plateau {a4}|Couper ses aides {m.02 a-3 r-2}|Laisser dire {a-1}
+impop+elec|Chaîne de télé hostile|Une chaîne vous attaque chaque soir.|Aller sur son plateau {a4}|Couper ses aides {m.02 a-3 r-2}|Laisser dire {a-1}
 aime|État de grâce|Votre popularité est très haute. Vos conseillers veulent en profiter.|Lancer une grande réforme {g.5 a-4}|Partir en tournée mondiale {m-.05 r5}|Faire une fête nationale {m-.1 a3}
 aime|Votre visage partout|Des fans vendent des t-shirts à votre image.|Verser l’argent à une cause {a3}|Demander qu’on arrête {a1}|Ouvrir une boutique officielle {m.02 a-2}
 dette|Les créanciers s’inquiètent|Les agences menacent de baisser la note du pays.|Faire des économies {m.5 a-5}|Vendre des bâtiments publics {m.4 a-2}|Les ignorer {g-.4 a1}
@@ -317,8 +318,8 @@ safari|Braconniers dans le parc|Des éléphants ont été tués cette semaine.|F
 safari|Un lion en ville|Il se promène près du marché central.|L’endormir et le relâcher {m-.01 a3 r2}|Fermer le marché {a-1}|Appeler les chasseurs {a-2 r-3}
 foot|Finale ce soir|Le pays s’arrête : votre équipe joue la finale.|Écrans géants partout {m-.03 a4}|Partir au stade {a2 r1}|Rappeler que demain on travaille {a-4 g.05}
 foot|Le stade divise|{C} veut un stade neuf très cher.|Le construire {m-.35 a4}|Rénover l’ancien {m-.1 a2}|Construire des écoles à la place {m-.2 a1 g.2}
-roi|Mariage royal|Le monde entier veut voir la cérémonie.|Grande fête publique {m-.12 a5 r2}|Cérémonie simple {a2}|Vendre les images {m.05 a-1}
-roi|Le coût du palais|La presse publie les dépenses de la cour.|Les réduire {m.03 a3}|Tout publier {a2}|Interdire l’article {a-5 r-3}
+roi+!VAT|Mariage royal|Le monde entier veut voir la cérémonie.|Grande fête publique {m-.12 a5 r2}|Cérémonie simple {a2}|Vendre les images {m.05 a-1}
+roi+!trone|Le coût du palais|La presse publie les dépenses de la cour.|Les réduire {m.03 a3}|Tout publier {a2}|Interdire l’article {a-5 r-3}
 vieux|Plus de retraités que de bébés|Les maternités ferment une à une.|Payer les naissances {m-.3 a3}|Accueillir des travailleurs {g.4 a-3}|Travailler plus longtemps {g.3 a-6}
 jeune|Une génération sans emploi|Des diplômés vendent dans la rue pour vivre.|Créer des emplois publics {m-.35 a6}|Prêter pour créer des entreprises {m-.2 g.4 a2}|Encourager le départ {a-4 m.05}
 jeune|Start-up de quartier|Trois étudiants inventent une appli de paiement très utilisée.|Investir {m-.05 g.4 a2}|Les laisser grandir {g.2}|Tout réguler {a-2 m.03}
@@ -436,5 +437,5 @@ enclave|Accès à la mer pour les pays enclavés|g.2 r1|r-1
 foret|Payer les pays qui gardent leurs forêts|m.2 r2|r-3
 finance|Fin des paradis fiscaux|r4 g-.1|m.1 r-5
 desert|Lutte contre l’avancée du désert|m-.03 r3 f3|r-2`.trim().split('\n').map(l=>{const[si,t,a,b]=l.split('|');return{si,t,a:fx(a),b:fx(b)}});
-root.CONTENU={TAGS,vrai,CAT,LOIS,EV,UNO};
+root.CONTENU={TAGS,vrai,CAT,LOIS:lireL(LOIST),EV,UNO,lireL,lire};
 })(typeof window!=='undefined'?window:globalThis);

@@ -196,3 +196,15 @@ textarea{width:100%;font:inherit;color:inherit;resize:none;border-radius:12px;bo
 .carteg #chap{display:none}@media(max-width:760px){.carteg aside{height:min(44vh,440px)}}
 .tele #hud{visibility:hidden}
 @media(max-width:760px){#toast{bottom:auto;top:232px}}
+/* ordre, identité, fêtes */
+.lo2{font-size:15px;line-height:1.4}.idl{display:grid;gap:8px}.idl .b{text-align:left;min-height:44px;padding:8px 14px;font-weight:600;line-height:1.3;white-space:normal}#ord{font-size:17px;line-height:1.4;min-height:92px}#ord:focus{outline:3px solid #6fd0ff;outline-offset:1px}
+.idt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.idt div{padding:9px 12px;border-radius:12px;background:#ffffff0f;min-width:0}.idt small{display:block;color:var(--dim);font-size:13px}.idt b{display:block;font-size:14px;line-height:1.3}
+.me em{display:block;font-style:normal;color:var(--gold);font-size:13px;line-height:1.25}
+.cit p{font-size:16px;line-height:1.4}.it.flash{animation:flash 1.6s ease-out}@keyframes flash{0%,40%{background:#ff8a4d38}100%{background:#0000}}
+.toi{display:flex;gap:12px;align-items:center}.toi .vi{width:76px;height:76px;border-radius:16px;flex:none}
+@media(prefers-reduced-motion:reduce){.it.flash{animation:none;background:#ff8a4d38}}
+.acts.t3{grid-template-columns:repeat(3,1fr)}
+.ef{display:flex;flex-wrap:wrap;gap:5px 6px;font-size:13px}.ef i{font-style:normal;padding:2px 9px;border-radius:6px;background:#ffffff14;color:var(--dim)}.ef .ok{color:#a5ecd0;background:#1d4a3f}.ef .bad{color:#ffc1b5;background:#532420}
+@media(max-width:760px){.me>div{min-width:0}.me b{font-size:15px;font-stretch:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}.me span{display:block;font-size:13px;line-height:1.2}.me em{font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.me:has(em){margin:-4px 0}}
+/* bandeau derrière « Fermer » quand on descend dans la page */
+#panel::after{content:'';position:absolute;inset:0 0 auto;height:76px;border-radius:inherit;background:linear-gradient(#0c1630 72%,#0c163000);opacity:0;transition:opacity .2s;pointer-events:none;z-index:1}#panel.sc::after{opacity:1}

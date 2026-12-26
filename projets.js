@@ -21,7 +21,7 @@ musee(){const o=[...pav(38,38,'#c9c2b6')],v=[],e=[],B=15.5,H=21,S=[0,.35,0];cons
  for(let f=0;f<4;f++)v.push(part(poly([...c(0,0,f),...c(1,0,f),...c(.5,1,f)],[0,1,2]),'#bfe0ea'));
  for(const [x,z]of[[-14,14],[14,-14],[14,14],[-14,-14]]){v.push(part(new T.ConeGeometry(2.2,3,4),'#bfe0ea',[x,2,z],1,[0,PI/4,0]));e.push(part(new T.ConeGeometry(.9,1.4,4),LU,[x,1.2,z],1,[0,PI/4,0]))}
  for(let f=0;f<4;f++)e.push(barre(c(0,0,f),c(1,0,f),.12,LU));e.push(part(box(),LU,[0,2.98,0],[9.2,.1,9.2]));for(let i=0;i<4;i++)e.push(barre([Math.sin(i*PI/2+PI/4)*21.6*.97,1,Math.cos(i*PI/2+PI/4)*21.6*.97],[0,H+.5,0],.07,'#ffe2b0'));
- return{x:60,z:60,o,v,e,g:[[-15,-17,24]],shot:[[104,21,104],[56,9,54]]}},
+ return{x:100,z:60,o,v,e,g:[[-15,-17,24]],shot:[[57,21,106],[104,9,54]]}},
 serre(){const o=[part(box(),'#8f897f',[0,.14,0],[74,.28,74],[0,0,0],BET),part(box(),'#6f9a4a',[0,.24,0],[72,.24,72],[0,0,0],HER)],v=[],e=[],D=[[-13,-10,19],[17,8,14],[-8,21,11]];
  for(const [x,z,r]of D)o.push(part(cyl(r+1.2,r+1.6,1.1,48),'#cfc8bb',[x,.6,z],1,[0,0,0],PIE),part(cyl(r-.4,r-.4,.3,40),'#5d8a3e',[x,1.15,z],1,[0,0,0],HER));
  o.push(part(box(),'#d6cfc2',[2,.42,-1],[30,.12,3],[0,-.55,0],PIE),part(box(),'#d6cfc2',[-11,.42,8],[3,.12,22],[0,.15,0],PIE),part(cyl(6,6,.2,36),'#22343c',[24,.42,-20],1,[0,0,0],EAU),part(new T.TorusGeometry(6,.35,6,40).rotateX(PI/2),'#cfc8bb',[24,.5,-20],1,[0,0,0],PIE));
